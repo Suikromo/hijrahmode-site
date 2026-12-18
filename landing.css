@@ -338,7 +338,8 @@ a{color:var(--gold)}
 /* ==================== SCREENSHOTS & FEATURES ==================== */
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .head span{display:flex;gap:8px;margin-bottom:24px}
-.shots{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 4px 18px;perspective:1000px}
+.shots{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 4px 18px;perspective:1000px;scrollbar-width:none;-ms-overflow-style:none}
+.shots::-webkit-scrollbar{display:none}
 .shots img{
   width:252px;
   height:auto;
@@ -369,7 +370,7 @@ a{color:var(--gold)}
 .feats img{flex:none;border-radius:10px}
 
 /* ==================== PLANS ==================== */
-.plans{display:grid;grid-template-columns:1.3fr 1fr;gap:22px;perspective:1000px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:22px;perspective:1000px;align-items:stretch}
 .plans>div{
   border:2px solid var(--ink);
   border-radius:24px;
@@ -416,8 +417,8 @@ footer p{margin:10px 0}
 .socials a:hover{transform:translateY(-3px);border-color:var(--gold)}
 .socials img{border-radius:6px}
 
-.dock{display:none}
-.dock.off{visibility:hidden}
+.dock{display:none;transition:opacity .25s var(--ease),transform .25s var(--ease)}
+.dock.off{opacity:0;pointer-events:none;transform:translateY(12px)}
 
 .anim .rv{opacity:0;transform:translateY(20px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
 .anim .rv.in{opacity:1;transform:none}

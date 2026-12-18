@@ -36,13 +36,15 @@ if('IntersectionObserver' in window){
     });
   },{threshold:.25});
   $$('video').forEach(function(v){vio.observe(v)});
-  var dio=new IntersectionObserver(function(es){
-    es.forEach(function(e){
-      var wrap=e.target.closest('div[lang]');
-      if(wrap){var dk=$('.dock',wrap);if(dk)dk.classList.toggle('off',e.isIntersecting)}
+  $$('div[lang]').forEach(function(wrap){
+    var dk=$('.dock',wrap);if(!dk)return;
+    var seen=new Set();
+    var dio=new IntersectionObserver(function(es){
+      es.forEach(function(e){if(e.isIntersecting)seen.add(e.target);else seen.delete(e.target)});
+      dk.classList.toggle('off',seen.size>0);
     });
+    $$('.actions,.end,footer',wrap).forEach(function(el){dio.observe(el)});
   });
-  $$('.actions').forEach(function(a){dio.observe(a)});
 }
 
 /* Interactive 10-second verse gate demo */
