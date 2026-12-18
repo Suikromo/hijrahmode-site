@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://suikromo.github.io/hijrahmode-site/sitemap.xml
+Sitemap: https://ayatdulu.qlast.com/sitemap.xml
