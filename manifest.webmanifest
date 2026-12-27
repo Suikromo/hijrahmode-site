@@ -1,0 +1,21 @@
+{
+  "name": "Ayat Dulu · Ayah First",
+  "short_name": "Ayat Dulu",
+  "description": "Baca satu ayat Al-Qur'an sebelum media sosial terbuka. Gratis di Google Play, tanpa akun, tanpa iklan.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8f4ec",
+  "theme_color": "#061a13",
+  "icons": [
+    {
+      "src": "/img/ikon-128.webp",
+      "sizes": "128x128",
+      "type": "image/webp"
+    },
+    {
+      "src": "/img/ikon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

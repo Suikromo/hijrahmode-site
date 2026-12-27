@@ -1,33 +1,44 @@
 (() => {
+  const isEnPage = document.documentElement.getAttribute("data-l") === "en";
+  const prefix = document.documentElement.getAttribute("data-prefix") || "";
+
+  // Redirect legacy ?lang=en on root live site to dedicated SEO page /en/
+  if (!isEnPage && location.protocol.startsWith("http")) {
+    const p = new URLSearchParams(location.search);
+    if (p.get("lang") === "en") {
+      location.replace("/en/");
+      return;
+    }
+  }
+
   const SLIDE_META = {
     id: [
-      { label: "Gerbang 1 Ayat", src: "img/v162_gerbang_id.webp" },
-      { label: "Cukup, Kembali", src: "img/v162_cukup_id.webp" },
-      { label: "Pengingat 15–30m", src: "img/v162_pengingat_id.webp" },
-      { label: "Tajwid Berwarna", src: "img/id_5.webp" },
+      { label: "Gerbang 1 Ayat", src: prefix + "img/v162_gerbang_id.webp" },
+      { label: "Cukup, Kembali", src: prefix + "img/v162_cukup_id.webp" },
+      { label: "Pengingat 15–30m", src: prefix + "img/v162_pengingat_id.webp" },
+      { label: "Tajwid Berwarna", src: prefix + "img/id_5.webp" },
       { label: "▶ Ayat Jadi Video", isVideo: true },
-      { label: "Khatam & Dzikir", src: "img/v162_beranda_id.webp" },
-      { label: "Layar Kunci Gerak", src: "img/id_4.webp" },
-      { label: "Tema Zamrud", src: "img/v162_tema_id.webp" }
+      { label: "Khatam & Dzikir", src: prefix + "img/v162_beranda_id.webp" },
+      { label: "Layar Kunci Gerak", src: prefix + "img/id_4.webp" },
+      { label: "Tema Zamrud", src: prefix + "img/v162_tema_id.webp" }
     ],
     en: [
-      { label: "1-Ayah Gate", src: "img/v162_gerbang_en.webp" },
-      { label: "Enough, Go Back", src: "img/v162_cukup_en.webp" },
-      { label: "Gentle Reminder", src: "img/v162_pengingat_id.webp" },
-      { label: "Color Tajweed", src: "img/en_5.webp" },
+      { label: "1-Ayah Gate", src: prefix + "img/v162_gerbang_en.webp" },
+      { label: "Enough, Go Back", src: prefix + "img/v162_cukup_en.webp" },
+      { label: "Gentle Reminder", src: prefix + "img/v162_pengingat_id.webp" },
+      { label: "Color Tajweed", src: prefix + "img/en_5.webp" },
       { label: "▶ Verse to Video", isVideo: true },
-      { label: "Khatam & Dhikr", src: "img/v162_beranda_en.webp" },
-      { label: "Live Lock Screen", src: "img/en_4.webp" },
-      { label: "Emerald Theme", src: "img/v162_tema_id.webp" }
+      { label: "Khatam & Dhikr", src: prefix + "img/v162_beranda_en.webp" },
+      { label: "Live Lock Screen", src: prefix + "img/en_4.webp" },
+      { label: "Emerald Theme", src: prefix + "img/v162_tema_id.webp" }
     ]
   };
 
-  let lang = "id";
+  const lang = isEnPage ? "en" : "id";
   let curSlide = 0;
   let lastAutoStation = -1;
   let curX = null, curY = null;
 
-  const htmlEl = document.documentElement;
   const slideEls = Array.from(document.querySelectorAll("#screenVp .slide"));
   const flyingStage = document.getElementById("flyingStage");
   const body3d = document.getElementById("titaniumBody");
@@ -35,33 +46,17 @@
   const silLayer = document.getElementById("silLayer");
   const glare = document.getElementById("screenGlare");
   const ayatVid = document.getElementById("ayatVid");
+  const slots = Array.from(document.querySelectorAll(".phone-slot[data-station]"));
+  const menuEl = document.getElementById("pillMenu");
 
-  function getActiveSlots() {
-    return Array.from(document.querySelectorAll(`.lang-${lang} .phone-slot[data-station]`));
-  }
-
-  function renderPillMenus() {
-    ["id", "en"].forEach(l => {
-      const container = document.getElementById(`pillMenu-${l}`);
-      if (!container) return;
-      container.innerHTML = "";
-      SLIDE_META[l].forEach((s, i) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "menu-pill" + (i === curSlide ? " active" : "");
-        b.textContent = s.label;
-        b.onclick = () => goSlide(i);
-        container.appendChild(b);
-      });
-    });
-  }
-
-  function syncSlideSources() {
-    SLIDE_META[lang].forEach((m, i) => {
-      if (!m.isVideo && slideEls[i]) {
-        const img = slideEls[i].querySelector("img");
-        if (img && img.getAttribute("src") !== m.src) img.setAttribute("src", m.src);
-      }
+  if (menuEl) {
+    SLIDE_META[lang].forEach((s, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "menu-pill" + (i === 0 ? " active" : "");
+      b.textContent = s.label;
+      b.onclick = () => goSlide(i);
+      menuEl.appendChild(b);
     });
   }
 
@@ -69,29 +64,15 @@
     const next = (idx + slideEls.length) % slideEls.length;
     curSlide = next;
     slideEls.forEach((el, i) => el.classList.toggle("active", i === curSlide));
-    document.querySelectorAll(".pill-menu").forEach(menu => {
-      menu.querySelectorAll(".menu-pill").forEach((b, i) => b.classList.toggle("active", i === curSlide));
-    });
+    if (menuEl) {
+      menuEl.querySelectorAll(".menu-pill").forEach((b, i) => b.classList.toggle("active", i === curSlide));
+    }
     if (curSlide === 4 && ayatVid) {
+      if (ayatVid.preload === "none") ayatVid.preload = "auto";
       ayatVid.play().catch(() => {});
     }
   }
   window.stepSlide = delta => goSlide(curSlide + delta);
-
-  function syncSoundLabels() {
-    if (!ayatVid) return;
-    const on = !ayatVid.muted;
-    const btnId = document.getElementById("vidSoundBtn-id");
-    const btnEn = document.getElementById("vidSoundBtn-en");
-    const badge = document.getElementById("vidSoundBadge");
-    if (btnId) btnId.textContent = on ? "🔇 Matikan Suara QS Al-'Alaq 1–3" : "🔊 Nyalakan Suara QS Al-'Alaq 1–3";
-    if (btnEn) btnEn.textContent = on ? "🔇 Mute QS Al-'Alaq 1–3" : "🔊 Play Recitation QS Al-'Alaq 1–3";
-    if (badge) {
-      badge.textContent = on
-        ? (lang === "id" ? "🔊 Suara Aktif" : "🔊 Sound On")
-        : (lang === "id" ? "🔇 Nyalakan Suara" : "🔇 Sound On");
-    }
-  }
 
   window.toggleAyatSound = () => {
     if (!ayatVid) return;
@@ -101,50 +82,32 @@
       ayatVid.currentTime = 0;
       ayatVid.play().catch(() => {});
     }
-    syncSoundLabels();
-  };
-
-  function setLang(nextLang, persist) {
-    lang = nextLang === "en" ? "en" : "id";
-    htmlEl.setAttribute("lang", lang);
-    htmlEl.setAttribute("data-l", lang);
-    document.title = lang === "en"
-      ? "Ayah First — Read One Quran Verse Before Social Media"
-      : "Ayat Dulu — Baca Satu Ayat Al-Qur'an Sebelum Buka Sosmed";
-    document.querySelectorAll(".lang-switch button[data-l]").forEach(b => {
-      b.setAttribute("aria-pressed", String(b.dataset.l === lang));
-    });
-    lastAutoStation = -1;
-    curX = null;
-    curY = null;
-    syncSlideSources();
-    syncSoundLabels();
-    if (persist) {
-      try { localStorage.setItem("ayatdulu_lang", lang); } catch (_) {}
+    const on = !ayatVid.muted;
+    const btn = document.getElementById("vidSoundBtn");
+    const badge = document.getElementById("vidSoundBadge");
+    if (btn) {
+      btn.textContent = lang === "en"
+        ? (on ? "🔇 Mute QS Al-'Alaq 1–3" : "🔊 Play Recitation QS Al-'Alaq 1–3")
+        : (on ? "🔇 Matikan Suara QS Al-'Alaq 1–3" : "🔊 Nyalakan Suara QS Al-'Alaq 1–3");
     }
-  }
-
-  document.querySelectorAll(".lang-switch button[data-l]").forEach(b => {
-    b.addEventListener("click", () => setLang(b.dataset.l, true));
-  });
-
-  // Detect initial language from URL ?lang= or localStorage
-  const params = new URLSearchParams(window.location.search);
-  const urlLang = params.get("lang");
-  let savedLang = null;
-  try { savedLang = localStorage.getItem("ayatdulu_lang"); } catch (_) {}
-  renderPillMenus();
-  setLang(urlLang || savedLang || "id", false);
+    if (badge) {
+      badge.textContent = on
+        ? (lang === "en" ? "🔊 Sound On" : "🔊 Suara Aktif")
+        : (lang === "en" ? "🔇 Sound On" : "🔇 Nyalakan Suara");
+    }
+  };
 
   // SWIPE DRAG INSIDE 3D PHONE
   let startX = null, dragging = false;
-  body3d.addEventListener("pointerdown", e => { startX = e.clientX; dragging = true; });
-  window.addEventListener("pointerup", e => {
-    if (!dragging || startX === null) return;
-    const dx = e.clientX - startX;
-    if (Math.abs(dx) > 34) window.stepSlide(dx < 0 ? 1 : -1);
-    startX = null; dragging = false;
-  });
+  if (body3d) {
+    body3d.addEventListener("pointerdown", e => { startX = e.clientX; dragging = true; });
+    window.addEventListener("pointerup", e => {
+      if (!dragging || startX === null) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 34) window.stepSlide(dx < 0 ? 1 : -1);
+      startX = null; dragging = false;
+    });
+  }
 
   // SMOOTH 60FPS VELOCITY-DAMPED 7-STATION ZIG-ZAG ENGINE
   let targetMX = -0.28, targetMY = 0.08;
@@ -160,8 +123,7 @@
   const smootherstep = t => t * t * t * (t * (t * 6 - 15) + 10);
 
   function tick() {
-    const slots = getActiveSlots();
-    if (window.innerWidth >= 640 && slots.length >= 2) {
+    if (flyingStage && window.innerWidth >= 640 && slots.length >= 2) {
       smoothScrollY = lerp(smoothScrollY, window.scrollY, 0.16);
       if (Math.abs(window.scrollY - smoothScrollY) < 0.5) smoothScrollY = window.scrollY;
 
@@ -231,36 +193,34 @@
   }
   requestAnimationFrame(tick);
 
-  // SEPARATE 10-SECOND INTERACTIVE SIMULATOR (ID & EN)
-  const simTimers = {};
-  const simApps = {};
-  window.openGate = (l, app) => {
-    simApps[l] = app;
-    document.getElementById(`simHome-${l}`).style.display = "none";
-    document.getElementById(`simDone-${l}`).style.display = "none";
-    document.getElementById(`simGate-${l}`).style.display = "block";
-    document.getElementById(`simPill-${l}`).textContent = l === "en"
+  // SEPARATE 10-SECOND INTERACTIVE SIMULATOR
+  let simTimer = null, simApp = "";
+  window.openGate = app => {
+    simApp = app;
+    document.getElementById("simHome").style.display = "none";
+    document.getElementById("simDone").style.display = "none";
+    document.getElementById("simGate").style.display = "block";
+    document.getElementById("simPill").textContent = lang === "en"
       ? `Read 1 verse before ${app}`
       : `Baca 1 ayat sebelum ${app}`;
-    const btn = document.getElementById(`simGo-${l}`);
+    const btn = document.getElementById("simGo");
     btn.disabled = true;
-    btn.textContent = l === "en" ? "Read first (2s)…" : "Baca dulu (2 dtk)…";
-    clearTimeout(simTimers[l]);
-    simTimers[l] = setTimeout(() => {
+    btn.textContent = lang === "en" ? "Read first (2s)…" : "Baca dulu (2 dtk)…";
+    clearTimeout(simTimer);
+    simTimer = setTimeout(() => {
       btn.disabled = false;
-      btn.textContent = l === "en" ? `Continue to ${app}` : `Lanjut buka ${app}`;
+      btn.textContent = lang === "en" ? `Continue to ${app}` : `Lanjut buka ${app}`;
     }, 2000);
   };
-  window.finishSim = (l, opened) => {
-    const app = simApps[l] || "Instagram";
-    document.getElementById(`simGate-${l}`).style.display = "none";
-    document.getElementById(`simDone-${l}`).style.display = "block";
-    document.getElementById(`simMsg-${l}`).textContent = opened
-      ? (l === "en" ? `You opened ${app} after reading 1 verse.` : `Anda membuka ${app} setelah membaca 1 ayat.`)
-      : (l === "en" ? `MashaAllah — you chose to step back without opening ${app}.` : `Masya Allah — Anda memilih kembali tanpa membuka ${app}.`);
+  window.finishSim = opened => {
+    document.getElementById("simGate").style.display = "none";
+    document.getElementById("simDone").style.display = "block";
+    document.getElementById("simMsg").textContent = opened
+      ? (lang === "en" ? `You opened ${simApp} after reading 1 verse.` : `Anda membuka ${simApp} setelah membaca 1 ayat.`)
+      : (lang === "en" ? `MashaAllah — you chose to step back without opening ${simApp}.` : `Masya Allah — Anda memilih kembali tanpa membuka ${simApp}.`);
   };
-  window.resetSim = l => {
-    document.getElementById(`simDone-${l}`).style.display = "none";
-    document.getElementById(`simHome-${l}`).style.display = "block";
+  window.resetSim = () => {
+    document.getElementById("simDone").style.display = "none";
+    document.getElementById("simHome").style.display = "block";
   };
 })();

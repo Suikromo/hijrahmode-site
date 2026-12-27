@@ -3,32 +3,25 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://ayatdulu.qlast.com/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="id" href="https://ayatdulu.qlast.com/?lang=id" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://ayatdulu.qlast.com/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://ayatdulu.qlast.com/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ayatdulu.qlast.com/en/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ayatdulu.qlast.com/" />
   </url>
   <url>
-    <loc>https://ayatdulu.qlast.com/?lang=id</loc>
-    <lastmod>2026-12-13</lastmod>
+    <loc>https://ayatdulu.qlast.com/en/</loc>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="id" href="https://ayatdulu.qlast.com/?lang=id" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://ayatdulu.qlast.com/?lang=en" />
-  </url>
-  <url>
-    <loc>https://ayatdulu.qlast.com/?lang=en</loc>
-    <lastmod>2026-12-13</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="id" href="https://ayatdulu.qlast.com/?lang=id" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://ayatdulu.qlast.com/?lang=en" />
+    <priority>0.95</priority>
+    <xhtml:link rel="alternate" hreflang="id" href="https://ayatdulu.qlast.com/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ayatdulu.qlast.com/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ayatdulu.qlast.com/" />
   </url>
   <url>
     <loc>https://ayatdulu.qlast.com/privacy.html</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
