@@ -50,22 +50,22 @@
 <p><strong>Cadangan otomatis Android:</strong> bila Cadangan menyala di pengaturan HP, Android menyalin progres dan pengaturan aplikasi (termasuk nama panggilan, catatan shalat dan puasa, serta status mode terjemah saja) ke akun Google Anda, agar kembali saat Anda berganti HP atau memasang ulang. Salinan ini diatur oleh Google dan tidak bisa kami lihat. Mulai versi 1.6.4, lokasi, PIN mode anak, foto wallpaper, dan file murottal tidak ikut disalin. Anda bisa mematikannya di Pengaturan HP › Google › Cadangan.</p>
 <p>Ayat Dulu tidak menyimpan riwayat aplikasi yang Anda buka. Anda dapat menghapus seluruh data ini kapan saja lewat Pengaturan Android › Aplikasi › Ayat Dulu › Penyimpanan › Hapus data, atau dengan meng-uninstall aplikasi. Salinan di akun Google dihapus lewat pengaturan cadangan akun Google Anda.</p>
 
-<h3>2. Layanan Aksesibilitas (AccessibilityService)</h3>
+<h3>2. Mengetahui aplikasi yang Anda buka (Akses penggunaan)</h3>
 <div class="card">
-<p><strong>Untuk apa:</strong> Ayat Dulu memakai API Layanan Aksesibilitas Android untuk mengetahui <em>kapan</em> Anda membuka aplikasi yang Anda pilih sendiri (misalnya Instagram), lalu menampilkan satu ayat Al-Qur'an atau kartu huruf hijaiyah sebelum aplikasi itu terbuka. Inilah fungsi utama aplikasi.</p>
-<p><strong>Apa yang dibaca:</strong> hanya <strong>nama paket</strong> aplikasi yang sedang tampil di layar (contoh: <code>com.instagram.android</code>), dari peristiwa perubahan jendela (<code>TYPE_WINDOW_STATE_CHANGED</code>).</p>
-<p><strong>Apa yang tidak dibaca:</strong> isi layar, teks yang Anda ketik, kata sandi, pesan, kontak, foto, atau riwayat penelusuran. Layanan dikonfigurasi dengan <code>canRetrieveWindowContent="false"</code>, sehingga secara teknis tidak dapat membaca isi layar.</p>
+<p><strong>Untuk apa:</strong> Ayat Dulu memakai izin Akses penggunaan (<code>PACKAGE_USAGE_STATS</code>) untuk mengetahui <em>kapan</em> Anda membuka aplikasi yang Anda pilih sendiri (misalnya Instagram), lalu menampilkan satu ayat Al-Qur'an atau kartu huruf hijaiyah sebelum aplikasi itu terbuka. Inilah fungsi utama aplikasi.</p>
+<p><strong>Apa yang dibaca:</strong> hanya <strong>nama paket</strong> aplikasi yang sedang dibuka (contoh: <code>com.instagram.android</code>), selama layar menyala.</p>
+<p><strong>Apa yang tidak dibaca:</strong> isi layar, teks yang Anda ketik, kata sandi, pesan, kontak, foto, atau riwayat penelusuran. Izin ini secara teknis tidak dapat membaca isi layar.</p>
 <p><strong>Ke mana datanya:</strong> nama paket hanya dibandingkan sesaat dengan daftar pilihan Anda di dalam HP. Nama paket tidak disimpan sebagai riwayat dan tidak dikirim ke mana pun.</p>
-<p><strong>Persetujuan:</strong> sebelum membuka Pengaturan Aksesibilitas, aplikasi menampilkan penjelasan ini dan meminta persetujuan Anda dengan tombol yang jelas. Anda dapat menolak dan tetap memakai aplikasi, serta mematikan layanan ini kapan saja di Pengaturan Android › Aksesibilitas.</p>
-<p>Ayat Dulu bukan alat bantu khusus penyandang disabilitas.</p>
+<p><strong>Persetujuan:</strong> sebelum membuka pengaturan izin ini, aplikasi menampilkan penjelasannya dan meminta persetujuan Anda dengan tombol yang jelas. Anda dapat menolak dan tetap memakai aplikasi, serta mematikan izin ini kapan saja di Pengaturan Android › Akses penggunaan.</p>
+<p><strong>Versi 1.6.4 dan sebelumnya</strong> memakai Layanan Aksesibilitas Android (AccessibilityService API) untuk fungsi yang sama: hanya membaca nama paket dari peristiwa perubahan jendela, dikonfigurasi dengan <code>canRetrieveWindowContent="false"</code>, tidak disimpan sebagai riwayat, dan tidak dikirim ke mana pun. Mulai versi 1.6.5, Ayat Dulu tidak lagi memakai Layanan Aksesibilitas.</p>
 </div>
 
 <h3>3. Izin lain dan kegunaannya</h3>
 <table>
   <tr><th>Izin</th><th>Kegunaan</th></tr>
-  <tr><td>Akses penggunaan (<code>PACKAGE_USAGE_STATS</code>)</td><td>Cara cadangan untuk mengetahui aplikasi yang sedang dibuka bila Layanan Aksesibilitas tidak aktif. Hanya nama paket aplikasi terdepan yang dibaca, di dalam HP.</td></tr>
-  <tr><td>Tampil di atas aplikasi lain (<code>SYSTEM_ALERT_WINDOW</code>)</td><td>Opsional. Menampilkan layar ayat di atas aplikasi yang Anda pilih: dipakai cara cadangan, dan di sebagian HP (misalnya Samsung) juga diperlukan agar layar ayat bisa muncul. Tidak dipakai untuk membaca isi layar.</td></tr>
-  <tr><td>Layanan latar depan (<code>FOREGROUND_SERVICE_SPECIAL_USE</code>)</td><td>Menjalankan cara cadangan dengan notifikasi permanen "Ayat Dulu aktif".</td></tr>
+  <tr><td>Akses penggunaan (<code>PACKAGE_USAGE_STATS</code>)</td><td>Mengetahui aplikasi yang sedang dibuka (lihat bagian 2). Hanya nama paket aplikasi terdepan yang dibaca, di dalam HP.</td></tr>
+  <tr><td>Tampil di atas aplikasi lain (<code>SYSTEM_ALERT_WINDOW</code>)</td><td>Menampilkan layar ayat di atas aplikasi yang Anda pilih. Diperlukan agar ayat bisa muncul. Tidak dipakai untuk membaca isi layar.</td></tr>
+  <tr><td>Layanan latar depan (<code>FOREGROUND_SERVICE_SPECIAL_USE</code>)</td><td>Menjaga gerbang ayat tetap bekerja, dengan notifikasi permanen "Ayat Dulu aktif".</td></tr>
   <tr><td>Notifikasi (<code>POST_NOTIFICATIONS</code>)</td><td>Memberi tahu bila Ayat Dulu berhenti bekerja, notifikasi layanan di atas, adzan dan pengingat shalat, serta notifikasi ayat harian bila Anda menyalakannya. Semua dibuat di dalam HP.</td></tr>
   <tr><td>Mikrofon (<code>RECORD_AUDIO</code>)</td><td>Opsional. Hanya untuk fitur "Rekam &amp; bandingkan": merekam bacaan Anda sendiri saat Anda menekan Rekam, agar bisa diputar ulang dan dibandingkan dengan qari. Rekaman disimpan sementara di HP, tidak dikirim ke mana pun, tidak dianalisis, dan dihapus saat lembar rekam ditutup. Tidak ada perekaman di latar belakang.</td></tr>
   <tr><td>Lokasi perkiraan (<code>ACCESS_COARSE_LOCATION</code>)</td><td>Opsional. Menghitung jadwal shalat dan arah kiblat dari posisi kasar Anda, hanya saat aplikasi dipakai (tanpa lokasi latar). Dihitung di dalam HP, tidak dikirim. Anda bisa memilih kota secara manual sebagai gantinya.</td></tr>
@@ -132,22 +132,22 @@
 <p><strong>Android automatic backup:</strong> if Backup is on in your phone's settings, Android copies the app's progress and settings (including your nickname, prayer and fasting log, and translation-only mode status) to your Google account, so they come back when you change phones or reinstall. Google manages this copy and we cannot see it. From version 1.6.4, your location, kids mode PIN, wallpaper photo, and recitation files are not copied. You can turn it off in phone Settings › Google › Backup.</p>
 <p>Ayat Dulu does not keep a history of the apps you open. You can delete all of this data at any time via Android Settings › Apps › Ayat Dulu › Storage › Clear data, or by uninstalling the app. The copy in your Google account is deleted through your Google account's backup settings.</p>
 
-<h3>2. Accessibility Service (AccessibilityService API)</h3>
+<h3>2. Knowing which app you open (Usage access)</h3>
 <div class="card">
-<p><strong>Why:</strong> Ayat Dulu uses the Android Accessibility Service API to know <em>when</em> you open an app you selected yourself (for example Instagram), so it can show one Quran verse or one Arabic-letter card before that app opens. This is the core function of the app.</p>
-<p><strong>What is read:</strong> only the <strong>package name</strong> of the app currently on screen (for example <code>com.instagram.android</code>), from window-change events (<code>TYPE_WINDOW_STATE_CHANGED</code>).</p>
-<p><strong>What is not read:</strong> screen content, text you type, passwords, messages, contacts, photos, or browsing history. The service is configured with <code>canRetrieveWindowContent="false"</code>, so it technically cannot read screen content.</p>
+<p><strong>Why:</strong> Ayat Dulu uses the Usage access permission (<code>PACKAGE_USAGE_STATS</code>) to know <em>when</em> you open an app you selected yourself (for example Instagram), so it can show one Quran verse or one Arabic-letter card before that app opens. This is the core function of the app.</p>
+<p><strong>What is read:</strong> only the <strong>package name</strong> of the app you are opening (for example <code>com.instagram.android</code>), while the screen is on.</p>
+<p><strong>What is not read:</strong> screen content, text you type, passwords, messages, contacts, photos, or browsing history. This permission technically cannot read screen content.</p>
 <p><strong>Where it goes:</strong> the package name is only compared, on your phone, with your list of selected apps. It is not stored as a history and is not sent anywhere.</p>
-<p><strong>Consent:</strong> before opening Accessibility settings, the app shows this explanation in the app and asks for your consent with a clear button. You can decline and still use the app, and you can turn the service off at any time in Android Settings › Accessibility.</p>
-<p>Ayat Dulu is not an accessibility tool for people with disabilities.</p>
+<p><strong>Consent:</strong> before opening the settings for this permission, the app shows this explanation in the app and asks for your consent with a clear button. You can decline and still use the app, and you can turn the permission off at any time in Android Settings › Usage access.</p>
+<p><strong>Version 1.6.4 and earlier</strong> use the Android Accessibility Service API for the same purpose: only the package name from window-change events is read, configured with <code>canRetrieveWindowContent="false"</code>, not stored as a history, and not sent anywhere. From version 1.6.5, Ayat Dulu no longer uses the Accessibility Service.</p>
 </div>
 
 <h3>3. Other permissions and why</h3>
 <table>
   <tr><th>Permission</th><th>Purpose</th></tr>
-  <tr><td>Usage access (<code>PACKAGE_USAGE_STATS</code>)</td><td>Backup method to know which app is open when the Accessibility Service is off. Only the package name of the foreground app is read, on your phone.</td></tr>
-  <tr><td>Display over other apps (<code>SYSTEM_ALERT_WINDOW</code>)</td><td>Optional. Shows the verse screen on top of the app you selected: used by the backup method, and on some phones (for example Samsung) also needed for the verse screen to appear. Not used to read screen content.</td></tr>
-  <tr><td>Foreground service (<code>FOREGROUND_SERVICE_SPECIAL_USE</code>)</td><td>Runs the backup method with a permanent "Ayat Dulu is on" notification.</td></tr>
+  <tr><td>Usage access (<code>PACKAGE_USAGE_STATS</code>)</td><td>To know which app is open (see section 2). Only the package name of the foreground app is read, on your phone.</td></tr>
+  <tr><td>Display over other apps (<code>SYSTEM_ALERT_WINDOW</code>)</td><td>Shows the verse screen on top of the apps you selected. Needed for the verse to appear. Not used to read screen content.</td></tr>
+  <tr><td>Foreground service (<code>FOREGROUND_SERVICE_SPECIAL_USE</code>)</td><td>Keeps the verse gate working, with a permanent "Ayat Dulu is on" notification.</td></tr>
   <tr><td>Notifications (<code>POST_NOTIFICATIONS</code>)</td><td>Tells you if Ayat Dulu stops working, the service notification above, adhan and prayer reminders, and the daily verse notification if you turn it on. All are created on your phone.</td></tr>
   <tr><td>Microphone (<code>RECORD_AUDIO</code>)</td><td>Optional. Only for the "Record &amp; compare" feature: records your own recitation when you press Record, so you can play it back and compare it with the reciter. The recording is kept temporarily on your phone, never sent anywhere, never analysed, and deleted when you close the recording sheet. Nothing is recorded in the background.</td></tr>
   <tr><td>Approximate location (<code>ACCESS_COARSE_LOCATION</code>)</td><td>Optional. Calculates prayer times and the qibla direction from your approximate position, only while the app is in use (no background location). Calculated on your phone and never sent. You can pick a city manually instead.</td></tr>
