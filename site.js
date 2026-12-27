@@ -1,190 +1,266 @@
-(function(){
-var d=document,root=d.documentElement,$=function(s,c){return (c||d).querySelector(s)},$$=function(s,c){return [].slice.call((c||d).querySelectorAll(s))};
-var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-var finePointer=matchMedia('(pointer: fine)').matches;
-
-function video(){return $('.lang-'+root.dataset.l+' video')}
-function sync(v){
-  var f=v.closest('figure');
-  if(!f)return;
-  var big=$('.big',f);if(big)big.hidden=!v.paused;
-  var p=$('.vp',f),s=$('.vs',f);
-  if(p)p.textContent=v.paused?p.dataset.a:p.dataset.b;
-  if(s)s.textContent=v.muted?s.dataset.a:s.dataset.b;
-}
-function start(v){if(!v)return;var r=v.play();if(r)r.catch(function(){})}
-function set(l){
-  root.lang=l;root.dataset.l=l;
-  $$('nav button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===l)});
-  $$('video').forEach(function(v){v.pause();v.muted=true});
-  if(!calm)start(video());
-}
-
-$$('video').forEach(function(v){v.onplay=v.onpause=v.onvolumechange=function(){sync(v)}});
-$$('.vp').forEach(function(b){b.onclick=function(){var v=$('video',b.closest('figure'));v.paused?start(v):v.pause()}});
-$$('.big').forEach(function(b){b.onclick=function(){start($('video',b.closest('figure')))}});
-$$('.vs').forEach(function(b){b.onclick=function(){var v=$('video',b.closest('figure'));v.muted=!v.muted;if(!v.muted){v.currentTime=0;start(v)}}});
-$$('nav button').forEach(function(b){b.onclick=function(){set(b.dataset.l)}});
-
-var held=new WeakSet();
-if('IntersectionObserver' in window){
-  var vio=new IntersectionObserver(function(es){
-    es.forEach(function(e){
-      var v=e.target;if(v!==video())return;
-      if(!e.isIntersecting){if(!v.paused){held.add(v);v.pause()}}
-      else if(held.has(v)){held.delete(v);start(v)}
-    });
-  },{threshold:.25});
-  $$('video').forEach(function(v){vio.observe(v)});
-  $$('div[lang]').forEach(function(wrap){
-    var dk=$('.dock',wrap);if(!dk)return;
-    var seen=new Set();
-    var dio=new IntersectionObserver(function(es){
-      es.forEach(function(e){if(e.isIntersecting)seen.add(e.target);else seen.delete(e.target)});
-      dk.classList.toggle('off',seen.size>0);
-    });
-    $$('.actions,.end,footer',wrap).forEach(function(el){dio.observe(el)});
-  });
-}
-
-/* Interactive 10-second verse gate demo */
-$$('.device').forEach(function(x){
-  var home=$('.home',x),gate=$('.gate',x),done=$('.done',x),go=$('.go',x),timer,app='';
-  function show(el){[home,gate,done].forEach(function(e){e.hidden=e!==el})}
-  function fill(s){return s.replace('{app}',app)}
-  function end(msg){clearInterval(timer);show(done);$('p',done).textContent=fill(msg);$('.re',done).focus()}
-  $$('.app',x).forEach(function(b){
-    b.onclick=function(){
-      app=b.dataset.app;var n=4;show(gate);$('.pill',gate).textContent=fill(x.dataset.gate);$('.pill',gate).focus();
-      go.disabled=true;go.textContent=x.dataset.wait+' '+n;clearInterval(timer);
-      timer=setInterval(function(){
-        n--;
-        if(n>0){go.textContent=x.dataset.wait+' '+n}
-        else{clearInterval(timer);go.disabled=false;go.textContent=fill(x.dataset.open)}
-      },1000);
-    };
-  });
-  go.onclick=function(){end(x.dataset.opened)};
-  $('.no',x).onclick=function(){end(x.dataset.closed)};
-  $('.re',x).onclick=function(){show(home);$('.app',x).focus()};
-});
-
-/* Screenshot horizontal nav */
-$$('.nav').forEach(function(b){
-  b.onclick=function(){
-    var s=$('.shots',b.closest('section'));
-    s.scrollBy({left:(b.classList.contains('next')?1:-1)*270,behavior:calm?'auto':'smooth'});
+(() => {
+  const SLIDE_META = {
+    id: [
+      { label: "Gerbang 1 Ayat", src: "img/v162_gerbang_id.webp" },
+      { label: "Cukup, Kembali", src: "img/v162_cukup_id.webp" },
+      { label: "Pengingat 15–30m", src: "img/v162_pengingat_id.webp" },
+      { label: "Tajwid Berwarna", src: "img/id_5.webp" },
+      { label: "▶ Ayat Jadi Video", isVideo: true },
+      { label: "Khatam & Dzikir", src: "img/v162_beranda_id.webp" },
+      { label: "Layar Kunci Gerak", src: "img/id_4.webp" },
+      { label: "Tema Zamrud", src: "img/v162_tema_id.webp" }
+    ],
+    en: [
+      { label: "1-Ayah Gate", src: "img/v162_gerbang_en.webp" },
+      { label: "Enough, Go Back", src: "img/v162_cukup_en.webp" },
+      { label: "Gentle Reminder", src: "img/v162_pengingat_id.webp" },
+      { label: "Color Tajweed", src: "img/en_5.webp" },
+      { label: "▶ Verse to Video", isVideo: true },
+      { label: "Khatam & Dhikr", src: "img/v162_beranda_en.webp" },
+      { label: "Live Lock Screen", src: "img/en_4.webp" },
+      { label: "Emerald Theme", src: "img/v162_tema_id.webp" }
+    ]
   };
-});
 
-/* Scroll reveal */
-if(!calm&&'IntersectionObserver' in window){
-  root.classList.add('anim');
-  var io=new IntersectionObserver(function(es){
-    es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}});
-  },{threshold:.12});
-  $$('.rv').forEach(function(e){io.observe(e)});
-}
+  let lang = "id";
+  let curSlide = 0;
+  let lastAutoStation = -1;
+  let curX = null, curY = null;
 
-/* ==================== 3D INTERACTIVE TILT (ZERO CDN) ==================== */
-if(!calm&&finePointer){
-  function bindTilt(el,targetSel,maxDeg,baseRx,baseRy){
-    var target=targetSel?$(targetSel,el):el;
-    if(!target)return;
-    var raf=0,rx=baseRx,ry=baseRy,mx=50,my=50;
-    function apply(){
-      raf=0;
-      target.style.transform='rotateX('+rx.toFixed(2)+'deg) rotateY('+ry.toFixed(2)+'deg)';
-      el.style.setProperty('--mx',mx.toFixed(1)+'%');
-      el.style.setProperty('--my',my.toFixed(1)+'%');
-    }
-    el.addEventListener('pointermove',function(ev){
-      var r=el.getBoundingClientRect();
-      var px=(ev.clientX-r.left)/r.width;
-      var py=(ev.clientY-r.top)/r.height;
-      mx=px*100;my=py*100;
-      ry=(px-0.5)*2*maxDeg;
-      rx=(0.5-py)*2*maxDeg;
-      if(!raf)raf=requestAnimationFrame(apply);
-    });
-    el.addEventListener('pointerleave',function(){
-      rx=baseRx;ry=baseRy;mx=35;my=20;
-      if(!raf)raf=requestAnimationFrame(apply);
-    });
+  const htmlEl = document.documentElement;
+  const slideEls = Array.from(document.querySelectorAll("#screenVp .slide"));
+  const flyingStage = document.getElementById("flyingStage");
+  const body3d = document.getElementById("titaniumBody");
+  const screenVp = document.getElementById("screenVp");
+  const silLayer = document.getElementById("silLayer");
+  const glare = document.getElementById("screenGlare");
+  const ayatVid = document.getElementById("ayatVid");
+
+  function getActiveSlots() {
+    return Array.from(document.querySelectorAll(`.lang-${lang} .phone-slot[data-station]`));
   }
-  $$('[data-tilt="hero"]').forEach(function(s){bindTilt(s,'.phone3d',12,4,-10)});
-  $$('[data-tilt="demo"]').forEach(function(s){bindTilt(s,'.device',10,2,6)});
-  $$('[data-tilt="card"]').forEach(function(c){bindTilt(c,null,6,0,0)});
-}
 
-/* ==================== 3D AMBIENT GOLDEN GEOMETRIC CANVAS ==================== */
-var cv=$('#bg3d');
-if(cv&&!calm&&cv.getContext){
-  var ctx=cv.getContext('2d'),w=0,h=0,pts=[],scrollY=0,mouseX=0,mouseY=0;
-  var N=42;
-  function resize(){
-    var dpr=Math.min(window.devicePixelRatio||1,1.6);
-    w=window.innerWidth;h=window.innerHeight;
-    cv.width=Math.floor(w*dpr);cv.height=Math.floor(h*dpr);
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-  }
-  function init(){
-    pts=[];
-    for(var i=0;i<N;i++){
-      pts.push({
-        x:(Math.random()-0.5)*2,
-        y:(Math.random()-0.5)*2,
-        z:Math.random()*1.6+0.3,
-        r:Math.random()*3.2+1.2,
-        s:Math.random()*0.0007+0.0002,
-        a:Math.random()*Math.PI*2,
-        oct:i%5===0
+  function renderPillMenus() {
+    ["id", "en"].forEach(l => {
+      const container = document.getElementById(`pillMenu-${l}`);
+      if (!container) return;
+      container.innerHTML = "";
+      SLIDE_META[l].forEach((s, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "menu-pill" + (i === curSlide ? " active" : "");
+        b.textContent = s.label;
+        b.onclick = () => goSlide(i);
+        container.appendChild(b);
       });
-    }
+    });
   }
-  function star8(x,y,r,rot){
-    ctx.save();ctx.translate(x,y);ctx.rotate(rot);
-    ctx.strokeRect(-r,-r,r*2,r*2);
-    ctx.rotate(Math.PI/4);
-    ctx.strokeRect(-r,-r,r*2,r*2);
-    ctx.restore();
-  }
-  function frame(t){
-    ctx.clearRect(0,0,w,h);
-    var cx=w*0.5,cy=h*0.5;
-    for(var i=0;i<pts.length;i++){
-      var p=pts[i];
-      p.a+=p.s*12;
-      var z=p.z;
-      var px=cx+(p.x*w*0.52+mouseX*28)/z;
-      var py=cy+(p.y*h*0.52+((scrollY*0.18)%h)-h*0.1+mouseY*22)/z;
-      if(py<-40)py+=h+80;
-      if(py>h+40)py-=h+80;
-      var alpha=Math.max(0.08,Math.min(0.45,(1.8-z)*0.26));
-      if(p.oct){
-        ctx.strokeStyle='rgba(233,196,106,'+alpha.toFixed(3)+')';
-        ctx.lineWidth=1;
-        star8(px,py,(p.r*4.2)/z,p.a*0.25);
-      }else{
-        ctx.fillStyle='rgba(233,196,106,'+alpha.toFixed(3)+')';
-        ctx.beginPath();
-        ctx.arc(px,py,p.r/z,0,Math.PI*2);
-        ctx.fill();
-      }
-    }
-    requestAnimationFrame(frame);
-  }
-  window.addEventListener('resize',resize,{passive:true});
-  window.addEventListener('scroll',function(){scrollY=window.scrollY||0},{passive:true});
-  if(finePointer){
-    window.addEventListener('pointermove',function(e){
-      mouseX=(e.clientX/w-0.5)*2;
-      mouseY=(e.clientY/h-0.5)*2;
-    },{passive:true});
-  }
-  resize();init();requestAnimationFrame(frame);
-}
 
-var q=new URLSearchParams(location.search).get('lang');
-set(q==='id'||q==='en'?q:((navigator.language||'id').slice(0,2)==='id'?'id':'en'));
+  function syncSlideSources() {
+    SLIDE_META[lang].forEach((m, i) => {
+      if (!m.isVideo && slideEls[i]) {
+        const img = slideEls[i].querySelector("img");
+        if (img && img.getAttribute("src") !== m.src) img.setAttribute("src", m.src);
+      }
+    });
+  }
+
+  function goSlide(idx) {
+    const next = (idx + slideEls.length) % slideEls.length;
+    curSlide = next;
+    slideEls.forEach((el, i) => el.classList.toggle("active", i === curSlide));
+    document.querySelectorAll(".pill-menu").forEach(menu => {
+      menu.querySelectorAll(".menu-pill").forEach((b, i) => b.classList.toggle("active", i === curSlide));
+    });
+    if (curSlide === 4 && ayatVid) {
+      ayatVid.play().catch(() => {});
+    }
+  }
+  window.stepSlide = delta => goSlide(curSlide + delta);
+
+  function syncSoundLabels() {
+    if (!ayatVid) return;
+    const on = !ayatVid.muted;
+    const btnId = document.getElementById("vidSoundBtn-id");
+    const btnEn = document.getElementById("vidSoundBtn-en");
+    const badge = document.getElementById("vidSoundBadge");
+    if (btnId) btnId.textContent = on ? "🔇 Matikan Suara QS Al-'Alaq 1–3" : "🔊 Nyalakan Suara QS Al-'Alaq 1–3";
+    if (btnEn) btnEn.textContent = on ? "🔇 Mute QS Al-'Alaq 1–3" : "🔊 Play Recitation QS Al-'Alaq 1–3";
+    if (badge) {
+      badge.textContent = on
+        ? (lang === "id" ? "🔊 Suara Aktif" : "🔊 Sound On")
+        : (lang === "id" ? "🔇 Nyalakan Suara" : "🔇 Sound On");
+    }
+  }
+
+  window.toggleAyatSound = () => {
+    if (!ayatVid) return;
+    goSlide(4);
+    ayatVid.muted = !ayatVid.muted;
+    if (!ayatVid.muted) {
+      ayatVid.currentTime = 0;
+      ayatVid.play().catch(() => {});
+    }
+    syncSoundLabels();
+  };
+
+  function setLang(nextLang, persist) {
+    lang = nextLang === "en" ? "en" : "id";
+    htmlEl.setAttribute("lang", lang);
+    htmlEl.setAttribute("data-l", lang);
+    document.title = lang === "en"
+      ? "Ayah First — Read One Quran Verse Before Social Media"
+      : "Ayat Dulu — Baca Satu Ayat Al-Qur'an Sebelum Buka Sosmed";
+    document.querySelectorAll(".lang-switch button[data-l]").forEach(b => {
+      b.setAttribute("aria-pressed", String(b.dataset.l === lang));
+    });
+    lastAutoStation = -1;
+    curX = null;
+    curY = null;
+    syncSlideSources();
+    syncSoundLabels();
+    if (persist) {
+      try { localStorage.setItem("ayatdulu_lang", lang); } catch (_) {}
+    }
+  }
+
+  document.querySelectorAll(".lang-switch button[data-l]").forEach(b => {
+    b.addEventListener("click", () => setLang(b.dataset.l, true));
+  });
+
+  // Detect initial language from URL ?lang= or localStorage
+  const params = new URLSearchParams(window.location.search);
+  const urlLang = params.get("lang");
+  let savedLang = null;
+  try { savedLang = localStorage.getItem("ayatdulu_lang"); } catch (_) {}
+  renderPillMenus();
+  setLang(urlLang || savedLang || "id", false);
+
+  // SWIPE DRAG INSIDE 3D PHONE
+  let startX = null, dragging = false;
+  body3d.addEventListener("pointerdown", e => { startX = e.clientX; dragging = true; });
+  window.addEventListener("pointerup", e => {
+    if (!dragging || startX === null) return;
+    const dx = e.clientX - startX;
+    if (Math.abs(dx) > 34) window.stepSlide(dx < 0 ? 1 : -1);
+    startX = null; dragging = false;
+  });
+
+  // SMOOTH 60FPS VELOCITY-DAMPED 7-STATION ZIG-ZAG ENGINE
+  let targetMX = -0.28, targetMY = 0.08;
+  let curRY = -8, curRX = 2;
+  let smoothScrollY = window.scrollY;
+
+  window.addEventListener("pointermove", e => {
+    targetMX = (e.clientX / window.innerWidth - 0.5) * 2;
+    targetMY = (e.clientY / window.innerHeight - 0.5) * 2;
+  });
+
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smootherstep = t => t * t * t * (t * (t * 6 - 15) + 10);
+
+  function tick() {
+    const slots = getActiveSlots();
+    if (window.innerWidth >= 640 && slots.length >= 2) {
+      smoothScrollY = lerp(smoothScrollY, window.scrollY, 0.16);
+      if (Math.abs(window.scrollY - smoothScrollY) < 0.5) smoothScrollY = window.scrollY;
+
+      const rects = slots.map(el => el.getBoundingClientRect());
+      const docCenters = rects.map(r => r.top + window.scrollY + r.height * 0.5);
+      const vpCenter = smoothScrollY + window.innerHeight * 0.52;
+      const focusY = (smoothScrollY < 4) ? docCenters[0] : Math.max(docCenters[0], vpCenter);
+
+      let seg = 0;
+      for (let i = 0; i < docCenters.length - 1; i++) {
+        if (focusY >= docCenters[i]) seg = i;
+      }
+      const span = Math.max(1, docCenters[seg + 1] - docCenters[seg]);
+      const rawT = Math.min(1, Math.max(0, (focusY - docCenters[seg]) / span));
+
+      let ease = 0;
+      if (rawT <= 0.16) ease = 0;
+      else if (rawT >= 0.84) ease = 1;
+      else ease = smootherstep((rawT - 0.16) / 0.68);
+
+      const rA = rects[seg], rB = rects[seg + 1];
+      const wantX = lerp(rA.left, rB.left, ease);
+      const wantY = lerp(rA.top, rB.top, ease);
+
+      if (curX === null) { curX = wantX; curY = wantY; }
+      else {
+        curX = lerp(curX, wantX, 0.18);
+        curY = lerp(curY, wantY, 0.42);
+      }
+
+      const silCurve = (ease <= 0.02 || ease >= 0.98) ? 0 : Math.pow(Math.sin(ease * Math.PI), 0.78);
+      const scaleFlight = 1 - silCurve * 0.05;
+      flyingStage.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0) scale(${scaleFlight.toFixed(3)})`;
+
+      screenVp.style.opacity = (1 - silCurve * 0.32).toFixed(3);
+      silLayer.style.opacity = (silCurve * 0.85).toFixed(3);
+
+      const lastR = rects[rects.length - 1];
+      const pastEnd = lastR.bottom < -40;
+      flyingStage.style.opacity = pastEnd ? "0" : (1 - silCurve * 0.22).toFixed(3);
+      flyingStage.style.pointerEvents = (pastEnd || silCurve > 0.25) ? "none" : "auto";
+      flyingStage.style.zIndex = (silCurve > 0.08) ? "45" : "49";
+
+      const activeSt = (ease >= 0.5) ? seg + 1 : seg;
+      slots.forEach((el, idx) => {
+        const halo = el.querySelector(".dock-halo");
+        if (halo) halo.classList.toggle("lit", idx === activeSt && silCurve < 0.08);
+      });
+      if (activeSt !== lastAutoStation) {
+        lastAutoStation = activeSt;
+        const targetSlide = Number(slots[activeSt].dataset.slide || 0);
+        goSlide(targetSlide);
+      }
+
+      const dir = (rB.left > rA.left) ? 1 : -1;
+      const flightTwist = Math.sin(ease * Math.PI) * 22 * dir;
+      const wantRY = targetMX * 24 + flightTwist;
+      const wantRX = -targetMY * 10;
+      curRY = lerp(curRY, wantRY, 0.11);
+      curRX = lerp(curRX, wantRX, 0.11);
+      body3d.style.transform = `rotateY(${curRY.toFixed(2)}deg) rotateX(${curRX.toFixed(2)}deg)`;
+
+      const glarePos = 35 + curRY * 1.1;
+      glare.style.background = `linear-gradient(${(115 + curRY * 0.8).toFixed(0)}deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.03) ${glarePos.toFixed(0)}%, transparent 68%)`;
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  // SEPARATE 10-SECOND INTERACTIVE SIMULATOR (ID & EN)
+  const simTimers = {};
+  const simApps = {};
+  window.openGate = (l, app) => {
+    simApps[l] = app;
+    document.getElementById(`simHome-${l}`).style.display = "none";
+    document.getElementById(`simDone-${l}`).style.display = "none";
+    document.getElementById(`simGate-${l}`).style.display = "block";
+    document.getElementById(`simPill-${l}`).textContent = l === "en"
+      ? `Read 1 verse before ${app}`
+      : `Baca 1 ayat sebelum ${app}`;
+    const btn = document.getElementById(`simGo-${l}`);
+    btn.disabled = true;
+    btn.textContent = l === "en" ? "Read first (2s)…" : "Baca dulu (2 dtk)…";
+    clearTimeout(simTimers[l]);
+    simTimers[l] = setTimeout(() => {
+      btn.disabled = false;
+      btn.textContent = l === "en" ? `Continue to ${app}` : `Lanjut buka ${app}`;
+    }, 2000);
+  };
+  window.finishSim = (l, opened) => {
+    const app = simApps[l] || "Instagram";
+    document.getElementById(`simGate-${l}`).style.display = "none";
+    document.getElementById(`simDone-${l}`).style.display = "block";
+    document.getElementById(`simMsg-${l}`).textContent = opened
+      ? (l === "en" ? `You opened ${app} after reading 1 verse.` : `Anda membuka ${app} setelah membaca 1 ayat.`)
+      : (l === "en" ? `MashaAllah — you chose to step back without opening ${app}.` : `Masya Allah — Anda memilih kembali tanpa membuka ${app}.`);
+  };
+  window.resetSim = l => {
+    document.getElementById(`simDone-${l}`).style.display = "none";
+    document.getElementById(`simHome-${l}`).style.display = "block";
+  };
 })();
